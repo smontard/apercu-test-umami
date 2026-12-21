@@ -1,0 +1,22 @@
+databases:
+  app:
+    preview_branch: "preview-pr-${{ PR_NUMBER }}"
+    source:
+      provider: neon
+      neon:
+        project_id: "${{ NEON_PROJECT_ID }}"
+        api_key: "${{ NEON_API_KEY }}"
+        parent_branch: "production"
+        branching_type: "parent_data"
+    migration:
+      image: "node:22"
+      local_dir: "."
+      env:
+        DATABASE_URL: "postgresql://${{ PREVIEW_USER }}:${{ PREVIEW_PASSWORD }}@${{ PREVIEW_HOST }}:${{ PREVIEW_PORT }}/${{ PREVIEW_DATABASE }}?sslmode=disable"
+      command:
+        - sh
+        - -c
+        - >-
+          mkdir /tmp/p && cp -r /data/prisma /data/prisma.config.ts /tmp/p && cd /tmp/p &&
+          npm init -y >/dev/null && npm i --silent --no-audit --no-fund prisma@7.10.0 dotenv@17 &&
+          npx prisma migrate deploy
